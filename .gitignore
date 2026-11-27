@@ -1,0 +1,14 @@
+# OS / Editor
+.DS_Store
+.vscode/
+
+# Virtualenvs
+.venv/
+venv/
+
+# Python caches
+__pycache__/
+*cache*
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/

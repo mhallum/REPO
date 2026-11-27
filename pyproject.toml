@@ -1,0 +1,60 @@
+[project]
+name = "nightlog"
+version = "0.1.0"
+description = "Astronomical observation data storage and cataloging."
+authors = [
+    {name = "mhallum",email = "mkhallum92@gmail.com"}
+]
+license = {text = "MIT"}
+readme = "README.md"
+requires-python = ">=3.13"
+dependencies = [
+    "hashfs (>=0.7.2,<0.8.0)",
+    "astropy (>=8.0.3,<9.0.0)",
+    "sqlalchemy (>=2.1.9,<3.0.0)",
+    "click (>=8.5.1,<9.0.0)",
+    "alembic (>=1.20.1,<2.0.0)"
+]
+
+[project.scripts]
+nightlog = "nightlog.cli:cli"
+
+[tool.poetry]
+packages = [{include = "nightlog", from = "src"}]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
+
+[dependency-groups]
+dev = [
+    "pytest (>=9.2.0,<10.0.0)",
+    "ruff (>=0.17.6,<0.18.0)"
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--import-mode=importlib"
+
+[tool.ruff]
+target-version = "py313"
+exclude = ["docs"]
+line-length = 88
+
+[tool.ruff.lint.isort]
+known-first-party = ["nightlog"]
+
+[tool.ruff.lint]
+select = [
+"E",  # pycodestyle errors
+"F",  # pyflakes
+"I",  # isort
+"UP", # pyupgrade
+]
+
+[tool.mypy]
+mypy_path = "src"
+
+[[tool.mypy.overrides]]
+module = ["hashfs", "hashfs.*"]
+ignore_missing_imports = true
