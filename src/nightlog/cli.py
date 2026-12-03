@@ -4,10 +4,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import click
-from hashfs import HashFS
 
+from nightlog import services
+from nightlog.adapters.hashfs import HashFSFileStore
 from nightlog.engine import make_engine
-from nightlog.schema import files_table
 
 
 @dataclass(frozen=True, slots=True)
@@ -63,18 +63,8 @@ pass_config = click.make_pass_decorator(Config)
 def ingest(config: Config, files: tuple[Path, ...]) -> None:
     """Ingest local files into the archive."""
 
-    fs = HashFS(root= config.root)
+    fs = HashFSFileStore(root= config.root)
     engine = make_engine(config.database_url)
 
-    for path in files:
-        click.echo(f"Ingesting {path.name}")
-        address = fs.put(path, extension="fits")
-
-        with engine.begin() as connection:
-            connection.execute(
-                files_table.insert().values(
-                    sha256=address.id,
-                    size_bytes=path.stat().st_size,
-                    original_filename=path.name
-                )
-            )
+    for file in files:
+        services.ingest_local_file(file, fs, engine)
